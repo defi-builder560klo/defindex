@@ -1,28 +1,31 @@
-# Building the Blend Strategy for DeFindex
+---
+cover: ../.gitbook/assets/image 31.png
+coverY: 0
+---
+
+# Building the Blend Strategy
+
 ## **Introduction**
 
 Welcome to this guide on implementing the **Blend Strategy** for DeFindex. This tutorial is designed to provide a comprehensive walkthrough of the Blend Strategy smart contract, which integrates with the **Blend Protocol**, a lending and borrowing platform.
 
 Inspired by the “fee-vault” contract developed by Script3, the Blend Strategy handles deposits, withdrawals, rewards harvesting, and balance tracking, making it a vital part of DeFindex’s modular architecture.
 
----
+***
 
 ## **Why a Strategy?**
 
 A strategy in DeFindex acts as a **proxy** between the Vault and an external protocol. This design is essential because:
 
 1. **Protocol-specific Authorization**: The Vault cannot directly authorize interactions with external protocols like Blend.
-
 2. **Position Management**: The Strategy holds positions for each interacting vault and tracks them using shares.
-
 3. **Standardized Outputs**: The Strategy always converts internal shares to **underlying asset balances** for the Vault to ensure consistency.
 
----
+***
 
 ### **Getting Started**
 
 To implement the Blend Strategy, you need to be familiar with **Soroban smart contract development** and **Rust**. If you're new to Soroban, start with the official [Soroban Getting Started Guide](https://developers.stellar.org/docs/build/smart-contracts/getting-started/setup).
-
 
 #### **Cargo.toml**
 
@@ -51,17 +54,19 @@ soroban-sdk = { workspace = true, features = ["testutils"] }
 sep-40-oracle = { version = "1.2.0", features = ["testutils"] }
 sep-41-token = { version = "1.2.0", features = ["testutils"] }  
 ```
----
+
+***
+
 ### **Project Setup**
 
-Below, we’ll break the Blend Strategy into its components, explaining each part with the corresponding code.  
+Below, we’ll break the Blend Strategy into its components, explaining each part with the corresponding code.
 
 ### **1. lib.rs: Core Logic**
 
 The **Blend Strategy** implements the DeFindexStrategyTrait and provides all core functionality, including deposits, withdrawals, harvesting, and balance tracking.
 
 **Code:**
-  
+
 ```rust
 #![no_std]
 use blend_pool::perform_reinvest;
@@ -267,28 +272,28 @@ fn shares_to_underlying(shares: i128, reserves: StrategyReserves) -> i128 {
 	(vault_b_tokens * reserves.b_rate) / SCALAR_9
 }
 ```
----
+
+***
+
 ### **2. Storage Module**
 
-The `storage.rs` file is fundamental to the Blend Strategy as it handles the configuration, reserves, and vault position data. This module is the first introduced into the contract, as it’s initialized by the constructor to store the strategy’s configuration. Let’s break down its purpose and implementation.  
+The `storage.rs` file is fundamental to the Blend Strategy as it handles the configuration, reserves, and vault position data. This module is the first introduced into the contract, as it’s initialized by the constructor to store the strategy’s configuration. Let’s break down its purpose and implementation.
 
 #### **Purpose**
+
 1. **Configuration Management**:
-	- Stores essential information like the underlying asset, Blend Pool address, and reserve ID.
-	- Used to retrieve the configuration during operations like deposits and withdrawals.
-
+   * Stores essential information like the underlying asset, Blend Pool address, and reserve ID.
+   * Used to retrieve the configuration during operations like deposits and withdrawals.
 2. **Vault Position Tracking**:
-	- Tracks the number of shares each vault or user owns.
-	- Shares represent a user’s proportionate stake in the strategy’s reserves.
-
+   * Tracks the number of shares each vault or user owns.
+   * Shares represent a user’s proportionate stake in the strategy’s reserves.
 3. **Reserves Management**:
-	- Maintains the total shares, bTokens, and bRate (exchange rate) for the strategy.
-  
+   * Maintains the total shares, bTokens, and bRate (exchange rate) for the strategy.
 
 **Code Walkthrough**
 
 Here’s the complete `storage.rs` file with detailed explanations:
-  
+
 ```rust
 use soroban_sdk::{contracttype, Address, Env};
 use crate::reserves::StrategyReserves;
@@ -380,36 +385,39 @@ pub fn get_strategy_reserves(e: &Env) -> StrategyReserves {
     )
 }
 ```
-  
 
 **Key Points**
-1. **Configuration**:
-	- The Config struct holds all necessary parameters for the strategy.
-	- The constructor uses set_config to initialize these values.
-2. **Vault Positions**:
-	- Shares are stored with the VaultPos key and are specific to each vault or user.
-	- Precision is managed with 7 decimal places to ensure accuracy.
-3. **Reserves**:
-	- Reserves track the strategy’s overall state, including total shares, bTokens, and the current exchange rate (bRate).
-	- If reserves are missing, default values are used.  
 
----
+1. **Configuration**:
+   * The Config struct holds all necessary parameters for the strategy.
+   * The constructor uses set\_config to initialize these values.
+2. **Vault Positions**:
+   * Shares are stored with the VaultPos key and are specific to each vault or user.
+   * Precision is managed with 7 decimal places to ensure accuracy.
+3. **Reserves**:
+   * Reserves track the strategy’s overall state, including total shares, bTokens, and the current exchange rate (bRate).
+   * If reserves are missing, default values are used.
+
+***
+
 ### **3. Blend Pool Interactions**
 
 The `blend_pool.rs` file is responsible for managing all interactions with the Blend Pool smart contract. This includes supplying and withdrawing assets, claiming rewards, and reinvesting harvested tokens. Each function is tightly integrated with the strategy's storage and configuration to ensure smooth operation.
 
----
+***
+
 #### **Purpose**
 
 1. **Supply and Withdraw Assets**:
-   - Handles depositing and withdrawing the underlying asset to/from the Blend Pool.
-   - Tracks `bTokens` received or burned during these operations.
+   * Handles depositing and withdrawing the underlying asset to/from the Blend Pool.
+   * Tracks `bTokens` received or burned during these operations.
 2. **Claim Rewards**:
-   - Retrieves rewards (e.g., BLND tokens) accrued in the Blend Pool.
+   * Retrieves rewards (e.g., BLND tokens) accrued in the Blend Pool.
 3. **Reinvest Rewards**:
-   - Converts rewards into the underlying asset and reinvests them into the Blend Pool.
+   * Converts rewards into the underlying asset and reinvests them into the Blend Pool.
 
----
+***
+
 #### **Code Walkthrough**
 
 ```rust
@@ -578,27 +586,27 @@ pub fn perform_reinvest(e: &Env, config: &Config) -> Result<bool, StrategyError>
 
     Ok(true)
 }
-```  
-
+```
 
 **Key Points**
-1. **Supply and Withdraw**:
-	- Use RequestType to define the operation.
-	- Ensure accurate tracking of bTokens for precise position management.
-2. **Claim**:
-	- Hardcoded reserve token IDs are used as placeholders for now
-3. **Reinvest**:
-	- Converts rewards to maximize returns.
-	- Leverages Soroswap to swap BLND for the underlying asset.
 
----
+1. **Supply and Withdraw**:
+   * Use RequestType to define the operation.
+   * Ensure accurate tracking of bTokens for precise position management.
+2. **Claim**:
+   * Hardcoded reserve token IDs are used as placeholders for now
+3. **Reinvest**:
+   * Converts rewards to maximize returns.
+   * Leverages Soroswap to swap BLND for the underlying asset.
+
+***
 
 ### **5. Token Swapping with Soroswap**
 
-This module handles token swaps, converting rewards (e.g., BLND tokens) into the underlying asset during the ****harvest**** process to reinvest them into the Blend Pool.
+This module handles token swaps, converting rewards (e.g., BLND tokens) into the underlying asset during the **harvest** process to reinvest them into the Blend Pool.
 
----
-  
+***
+
 #### **Code Walkthrough**
 
 ```rust
@@ -659,21 +667,20 @@ pub fn internal_swap_exact_tokens_for_tokens(
 ```
 
 **Key Points**
-- Swaps BLND tokens into the underlying asset during harvest.
-- Uses the Soroswap Router contract.
+
+* Swaps BLND tokens into the underlying asset during harvest.
+* Uses the Soroswap Router contract.
 
 **References**
-- [DeFindex GitHub Repository](https://github.com/paltalabs/defindex/)
-- [Script3 “Fee Vault” Contract](https://github.com/script3/fee-vault/)
-- [DeFindex Whitepaper - Strategy Section](https://docs.defindex.io/whitepaper/10-whitepaper/03-the-defindex-approach/02-contracts/02-strategy-contract)
 
- The Blend Strategy for DeFindex showcases the power of modular architecture in decentralized finance. By acting as a proxy between the Vault and external protocols, the strategy ensures seamless integration while maintaining flexibility and security.
+* [DeFindex GitHub Repository](https://github.com/paltalabs/defindex/)
+* [Script3 “Fee Vault” Contract](https://github.com/script3/fee-vault/)
+* [DeFindex Whitepaper - Strategy Section](https://docs.defindex.io/whitepaper/10-whitepaper/03-the-defindex-approach/02-contracts/02-strategy-contract)
 
-This guide provides a complete walkthrough for implementing the Blend Strategy, covering:
-• Initialization and storage management.
-• Interactions with the Blend Pool.
-• Reinvestment logic using Soroswap.
-  
+The Blend Strategy for DeFindex showcases the power of modular architecture in decentralized finance. By acting as a proxy between the Vault and external protocols, the strategy ensures seamless integration while maintaining flexibility and security.
+
+This guide provides a complete walkthrough for implementing the Blend Strategy, covering: • Initialization and storage management. • Interactions with the Blend Pool. • Reinvestment logic using Soroswap.
+
 With this foundation, you can build custom strategies tailored to specific protocols and assets, expanding DeFindex’s utility. Remember to follow best practices, rigorously test your strategies, and monitor deployments to ensure optimal performance.
 
 If you have questions or need help, join the conversation on our [DeFindex Discord](https://discord.gg/CUC26qUTw7) or connect with us on the [PaltaLabs Discord](https://discord.com/invite/4F4pWFkkyZ). We’re here to help you build and innovate. Happy coding! 🚀

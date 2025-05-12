@@ -1,11 +1,14 @@
+---
+cover: ../.gitbook/assets/image 31.png
+coverY: 0
+---
+
 # Flutter SDK
 
 With the Flutter SDK, you can add functionality to buttons in your app to interact with a vault contract. You only need **three lines of code** to set up a vault and perform actions like deposits! Here’s how to use it:
 
 1. **Obtain the Vault Contract Address:** You need the contract address for the vault where you want users to deposit. This can be got from the Dapp
-
 2. **Create a Vault Instance:** Set up an instance of the vault in your code.
-
 3. **Use Vault Functions:** Call `vault.deposit`, `vault.balance`, or `vault.withdraw` as needed.
 
 ## Example Code
@@ -35,3 +38,4 @@ print('Transaction hash: $transactionHash');
 ScaffoldMessenger.of(context).showSnackBar(
   SnackBar(content: Text('Transaction hash: $transactionHash')),
 );
+```
